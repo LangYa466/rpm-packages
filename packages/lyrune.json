@@ -1,6 +1,17 @@
 {
   "repo": "amtoaer/lyrune",
   "asset_regex": "-linux-(amd64|arm64)\\.rpm$",
-  "tag": "",
-  "assets": []
+  "tag": "v1.9.0",
+  "assets": [
+    {
+      "name": "lyrune-v1.9.0-linux-amd64.rpm",
+      "url": "https://github.com/amtoaer/lyrune/releases/download/v1.9.0/lyrune-v1.9.0-linux-amd64.rpm",
+      "sha256": "248dd01d9c525926dccf4b92a38c3ca16c4327bdacc79d3e0ae76d4292d5d15f"
+    },
+    {
+      "name": "lyrune-v1.9.0-linux-arm64.rpm",
+      "url": "https://github.com/amtoaer/lyrune/releases/download/v1.9.0/lyrune-v1.9.0-linux-arm64.rpm",
+      "sha256": "8b3b69b1d33d2e0b9636d785a69a7846ac409c3ff5889a08e78645ac49cb3750"
+    }
+  ]
 }
