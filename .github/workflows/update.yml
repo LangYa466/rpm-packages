@@ -57,6 +57,8 @@ jobs:
         if: steps.update.outputs.deploy == 'true'
         run: |
           [[ -s $RUNNER_TEMP/updates ]] || exit 0
+          # Container runs as root on a runner-owned checkout.
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           while read -r pkg version; do
