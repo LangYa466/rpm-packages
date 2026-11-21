@@ -1,0 +1,6 @@
+{
+  "repo": "amtoaer/lyrune",
+  "asset_regex": "-linux-(amd64|arm64)\\.rpm$",
+  "tag": "",
+  "assets": []
+}

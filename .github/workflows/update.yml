@@ -1,0 +1,85 @@
+name: Update
+
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: update
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container: fedora:latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    outputs:
+      deploy: ${{ steps.update.outputs.deploy }}
+    steps:
+      - name: Install tools
+        run: dnf -y -q install git-core jq tar createrepo_c gnupg2
+
+      - uses: actions/checkout@v7
+
+      - name: Check upstream releases
+        id: update
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          scripts/update.sh > "$RUNNER_TEMP/updates"
+          cat "$RUNNER_TEMP/updates"
+          # Scheduled runs only rebuild when an upstream release changed.
+          if [[ -s $RUNNER_TEMP/updates || $GITHUB_EVENT_NAME != schedule ]]; then
+            echo deploy=true >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build signed repodata
+        if: steps.update.outputs.deploy == 'true'
+        env:
+          RPM_SIGNING_KEY: ${{ secrets.RPM_SIGNING_KEY }}
+        run: |
+          gpg --batch --import <<<"$RPM_SIGNING_KEY"
+          scripts/build.sh
+
+      - name: Commit updated manifests
+        if: steps.update.outputs.deploy == 'true'
+        run: |
+          [[ -s $RUNNER_TEMP/updates ]] || exit 0
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          while read -r pkg version; do
+            git add "packages/$pkg.json"
+            git commit -m "chore($pkg): update to $version"
+          done < "$RUNNER_TEMP/updates"
+          git push origin "HEAD:$GITHUB_REF_NAME"
+
+      - uses: actions/upload-pages-artifact@v5
+        if: steps.update.outputs.deploy == 'true'
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    if: needs.build.outputs.deploy == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v5
