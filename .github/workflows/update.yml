@@ -124,7 +124,7 @@ jobs:
           for pkg in $(jq -r '.[]' <<<"$SOURCES"); do
             mkdir -p "out/$pkg"
             # noarch RPMs come from every runner; any one copy will do.
-            cp rpms/rpm-"$pkg"-*/*.rpm "out/$pkg/"
+            cp --update=none rpms/rpm-"$pkg"-*/*.rpm "out/$pkg/"
             scripts/publish-rpm.sh "$pkg"
           done
 
