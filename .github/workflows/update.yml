@@ -23,12 +23,26 @@ jobs:
     runs-on: ubuntu-latest
     container: fedora:latest
     timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: write
     outputs:
       deploy: ${{ steps.update.outputs.deploy }}
       sources: ${{ steps.update.outputs.sources }}
     steps:
       - name: Install tools
         run: dnf -y -q install git-core jq rpmdevtools
+
+      # Re-enabling resets GitHub's 60-day inactivity timer for scheduled
+      # workflows, so the hourly check keeps running without dummy commits.
+      - name: Keep schedule alive
+        if: github.event_name == 'schedule'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          curl -fsS --retry 3 -X PUT -H 'Accept: application/vnd.github+json' \
+            -H "Authorization: Bearer $GITHUB_TOKEN" \
+            "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/workflows/update.yml/enable"
 
       - uses: actions/checkout@v7
 

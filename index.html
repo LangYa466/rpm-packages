@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LangYa466 RPM packages</title>
+<style>
+  :root {
+    --ink: #1F2A37; --muted: #5B6675; --accent: #3C6EB4;
+    --bg: #FFFFFF; --code-bg: #EEF3FA; --rule: #D5DCE5;
+    color-scheme: light dark;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ink: #E4E9F0; --muted: #9AA5B4; --accent: #7FA8E0;
+      --bg: #141A22; --code-bg: #1E2733; --rule: #2E3A49;
+    }
+  }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font: 1rem/1.6 system-ui, -apple-system, "Noto Sans TC", sans-serif;
+  }
+  main { max-width: 68ch; padding: 3rem 1.25rem 4rem; margin: 0 auto; }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 .5rem; }
+  h2 { font-size: 1.125rem; margin: 2.5rem 0 .75rem; }
+  p { margin: 0 0 1rem; }
+  .lead { color: var(--muted); }
+  a { color: var(--accent); text-underline-offset: .2em; }
+  a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 2px; }
+  code, pre { font-family: ui-monospace, "JetBrains Mono", "Noto Sans Mono", monospace; }
+  pre.install {
+    margin: 1.5rem 0; padding: 1.25rem 1.25rem 1.25rem 1rem;
+    background: var(--code-bg); border-left: 4px solid var(--accent);
+    font-size: 1.0625rem; line-height: 1.8; overflow-x: auto;
+  }
+  pre.install span::before { content: "$ "; color: var(--muted); user-select: none; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: .5rem .75rem .5rem 0; border-bottom: 1px solid var(--rule); }
+  th { font-weight: 600; color: var(--muted); }
+  ul { padding-left: 1.25rem; }
+</style>
+</head>
+<body>
+<main>
+  <h1>LangYa466 RPM packages</h1>
+  <p class="lead">給 Fedora、Nobara 和其他 RHEL 系發行版用的 dnf 套件源。</p>
+
+  <pre class="install"><span>sudo curl -fsSL -o /etc/yum.repos.d/langya466.repo https://langya466.github.io/rpm-packages/langya466.repo</span>
+<span>sudo dnf install ghostty lyrune</span></pre>
+
+  <p>第一次安裝時 dnf 會問要不要匯入金鑰，確認指紋是
+  <code>39E3 6196 1F81 D178 0AD0 FABC 435C 3A4D 287E 32EC</code> 再按 y。</p>
+
+  <h2>套件</h2>
+  <table>
+    <thead><tr><th>套件</th><th>版本</th><th>上游</th></tr></thead>
+    <tbody>
+@PACKAGES@
+    </tbody>
+  </table>
+
+  <h2>檔案</h2>
+  <ul>
+    <li><a href="langya466.repo">langya466.repo</a></li>
+    <li><a href="RPM-GPG-KEY-langya466">RPM-GPG-KEY-langya466</a></li>
+    <li><a href="https://github.com/LangYa466/rpm-packages">原始碼與運作方式</a></li>
+  </ul>
+</main>
+</body>
+</html>

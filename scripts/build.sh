@@ -17,4 +17,9 @@ done
 createrepo_c --quiet --baseurl https://github.com/ --outputdir site _work
 gpg --batch --yes --armor --detach-sign site/repodata/repomd.xml
 cp RPM-GPG-KEY-langya466 langya466.repo site/
+rows=$(jq -r '(input_filename | split("/")[-1] | rtrimstr(".json")) as $pkg
+  | @html "      <tr><td>\($pkg)</td><td>\(.tag | ltrimstr("v"))</td><td><a href=\"https://github.com/\(.repo)\">\(.repo)</a></td></tr>"' packages/*.json)
+template=$(<index.html)
+# Quoted replacement: bash 5.2 otherwise expands "&" in it to the match.
+printf '%s\n' "${template/@PACKAGES@/"$rows"}" >site/index.html
 rm -rf _work
