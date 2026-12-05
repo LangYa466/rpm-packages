@@ -25,7 +25,7 @@ fi
 assets=$(for f in "${rpms[@]}"; do
   name=$(basename "$f")
   jq -n --arg name "$name" --arg sha256 "$(sha256sum "$f" | cut -d' ' -f1)" \
-    --arg url "https://github.com/$GITHUB_REPOSITORY/releases/download/$tag/$name" '{name, url, sha256}'
+    --arg url "https://github.com/$GITHUB_REPOSITORY/releases/download/$tag/$name" '{$name, $url, $sha256}'
 done | jq -s .)
 jq --argjson assets "$assets" '.assets = $assets' "$manifest" >"$manifest.tmp"
 mv "$manifest.tmp" "$manifest"
