@@ -56,7 +56,7 @@ jobs:
           # Source packages without published RPMs need a build.
           sources=$(for spec in packages/*.spec; do
             pkg=$(basename "$spec" .spec)
-            jq -e '.assets == []' "packages/$pkg.json" >/dev/null && echo "$pkg"
+            if jq -e '.assets == []' "packages/$pkg.json" >/dev/null; then echo "$pkg"; fi
           done | jq -Rnc '[inputs]')
           echo "sources=$sources" >> "$GITHUB_OUTPUT"
           # Scheduled runs only rebuild when something changed.
