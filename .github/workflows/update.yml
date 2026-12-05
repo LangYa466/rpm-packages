@@ -169,6 +169,8 @@ jobs:
 
   deploy:
     needs: publish
+    # A skipped rpm job would otherwise skip this job too.
+    if: ${{ !cancelled() && needs.publish.result == 'success' }}
     runs-on: ubuntu-latest
     permissions:
       pages: write
