@@ -6,3 +6,5 @@ enabled=1
 gpgcheck=0
 repo_gpgcheck=1
 gpgkey=https://langya466.github.io/rpm-packages/RPM-GPG-KEY-langya466
+# Win over other repos (e.g. Terra) that ship the same package names.
+priority=90

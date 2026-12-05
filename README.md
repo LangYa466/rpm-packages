@@ -5,12 +5,13 @@
 | 套件 | 上游 | 架構 |
 |---|---|---|
 | `lyrune` | [amtoaer/lyrune](https://github.com/amtoaer/lyrune) | x86_64, aarch64 |
+| `ghostty` | [ghostty-org/ghostty](https://github.com/ghostty-org/ghostty) | x86_64, aarch64（Fedora 44 起） |
 
 ## 安裝
 
 ```bash
 sudo curl -fsSL -o /etc/yum.repos.d/langya466.repo https://langya466.github.io/rpm-packages/langya466.repo
-sudo dnf install lyrune
+sudo dnf install lyrune ghostty
 ```
 
 首次使用時 dnf 會詢問是否匯入金鑰，指紋應為：
@@ -25,6 +26,16 @@ sudo dnf install lyrune
 - RPM 檔案不放在本倉庫，repodata 的 `xml:base` 直接指向上游 GitHub Release 的原始檔案。
 - 上游 RPM 沒有簽章，因此改為簽署 `repomd.xml`（`repo_gpgcheck=1`）；repodata 內固定了每個 RPM 的 sha256，dnf 下載後會比對。
 - repodata 發佈在 GitHub Pages：<https://langya466.github.io/rpm-packages/>
+- 本 repo 的 `priority=90` 高於預設的 99，同名套件（例如 Terra 的 `ghostty`）一律從這裡安裝。
+
+### 從原始碼建置的套件
+
+有 `packages/<name>.spec` 的套件（目前是 `ghostty`）上游沒有提供 RPM：
+
+- 追蹤上游最新的 `vX.Y.Z` tag，且 spec 的 `Source0` 已經能下載時才更新。
+- 在 `fedora:44` 容器內分別建置 x86_64 / aarch64，Zig 使用原始碼 `build.zig.zon` 指定的官方版本；Ghostty 原始碼另外以 minisign 驗證簽章。
+- 建好的 RPM 上傳到本倉庫的 GitHub Release `<name>-<version>-<release>`，再寫入 manifest 的 `assets`。
+- 只改 spec 而上游版本沒變時：把 manifest 的 `release` 加 1、`assets` 改成 `[]` 再 push，就會重新建置。
 
 ## 新增套件
 
@@ -43,4 +54,5 @@ push 到 `main` 後 workflow 會自動填入最新版本並發佈。本機測試
 
 ```bash
 scripts/update.sh && scripts/build.sh   # 輸出在 site/
+scripts/build-rpm.sh ghostty            # 需在 Fedora 內以 root 執行，輸出在 out/ghostty/
 ```

@@ -19,17 +19,16 @@ defaults:
     shell: bash
 
 jobs:
-  build:
+  update:
     runs-on: ubuntu-latest
     container: fedora:latest
-    timeout-minutes: 30
-    permissions:
-      contents: write
+    timeout-minutes: 10
     outputs:
       deploy: ${{ steps.update.outputs.deploy }}
+      sources: ${{ steps.update.outputs.sources }}
     steps:
       - name: Install tools
-        run: dnf -y -q install git-core jq tar createrepo_c gnupg2
+        run: dnf -y -q install git-core jq rpmdevtools
 
       - uses: actions/checkout@v7
 
@@ -38,15 +37,98 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
-          scripts/update.sh > "$RUNNER_TEMP/updates"
-          cat "$RUNNER_TEMP/updates"
-          # Scheduled runs only rebuild when an upstream release changed.
-          if [[ -s $RUNNER_TEMP/updates || $GITHUB_EVENT_NAME != schedule ]]; then
+          scripts/update.sh > updates
+          cat updates
+          # Source packages without published RPMs need a build.
+          sources=$(for spec in packages/*.spec; do
+            pkg=$(basename "$spec" .spec)
+            jq -e '.assets == []' "packages/$pkg.json" >/dev/null && echo "$pkg"
+          done | jq -Rnc '[inputs]')
+          echo "sources=$sources" >> "$GITHUB_OUTPUT"
+          # Scheduled runs only rebuild when something changed.
+          if [[ -s updates || $sources != '[]' || $GITHUB_EVENT_NAME != schedule ]]; then
             echo deploy=true >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Build signed repodata
+      - uses: actions/upload-artifact@v7
         if: steps.update.outputs.deploy == 'true'
+        with:
+          name: manifests
+          path: |
+            packages/*.json
+            updates
+
+  rpm:
+    needs: update
+    if: needs.update.outputs.sources != '[]'
+    strategy:
+      matrix:
+        pkg: ${{ fromJSON(needs.update.outputs.sources) }}
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    # Oldest supported Fedora, so the RPMs also install on newer releases.
+    container: fedora:44
+    timeout-minutes: 60
+    steps:
+      - name: Install tools
+        run: dnf -y -q install git-core jq rpm-build rpmdevtools tar xz gzip
+
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: manifests
+
+      - name: Build RPMs
+        run: scripts/build-rpm.sh '${{ matrix.pkg }}'
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: rpm-${{ matrix.pkg }}-${{ matrix.runner }}
+          path: out/${{ matrix.pkg }}/*.rpm
+          if-no-files-found: error
+
+  publish:
+    needs: [update, rpm]
+    if: >-
+      !cancelled() && needs.update.outputs.deploy == 'true'
+      && (needs.rpm.result == 'success' || needs.rpm.result == 'skipped')
+    runs-on: ubuntu-latest
+    container: fedora:latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - name: Install tools
+        run: |
+          dnf -y -q install git-core jq gh createrepo_c gnupg2
+          # Container runs as root on a runner-owned checkout.
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: manifests
+
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: rpm-*
+          path: rpms
+
+      - name: Publish built RPMs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCES: ${{ needs.update.outputs.sources }}
+        run: |
+          for pkg in $(jq -r '.[]' <<<"$SOURCES"); do
+            mkdir -p "out/$pkg"
+            # noarch RPMs come from every runner; any one copy will do.
+            cp rpms/rpm-"$pkg"-*/*.rpm "out/$pkg/"
+            scripts/publish-rpm.sh "$pkg"
+          done
+
+      - name: Build signed repodata
         env:
           RPM_SIGNING_KEY: ${{ secrets.RPM_SIGNING_KEY }}
         run: |
@@ -54,27 +136,25 @@ jobs:
           scripts/build.sh
 
       - name: Commit updated manifests
-        if: steps.update.outputs.deploy == 'true'
         run: |
-          [[ -s $RUNNER_TEMP/updates ]] || exit 0
-          # Container runs as root on a runner-owned checkout.
-          git config --global --add safe.directory "$GITHUB_WORKSPACE"
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           while read -r pkg version; do
-            git add "packages/$pkg.json"
-            git commit -m "chore($pkg): update to $version"
-          done < "$RUNNER_TEMP/updates"
+            git commit -m "chore($pkg): update to $version" -- "packages/$pkg.json"
+          done < updates
+          # Rebuilds without a version change.
+          for manifest in $(git diff --name-only -- 'packages/*.json'); do
+            pkg=$(basename "$manifest" .json)
+            git commit -m "chore($pkg): publish rpms" -- "$manifest"
+          done
           git push origin "HEAD:$GITHUB_REF_NAME"
 
       - uses: actions/upload-pages-artifact@v5
-        if: steps.update.outputs.deploy == 'true'
         with:
           path: site
 
   deploy:
-    needs: build
-    if: needs.build.outputs.deploy == 'true'
+    needs: publish
     runs-on: ubuntu-latest
     permissions:
       pages: write
