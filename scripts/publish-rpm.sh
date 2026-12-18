@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Upload out/<name>/*.rpm to the GitHub release <name>-<version>-<release> and pin them in the manifest.
+# Sign out/<name>/*.rpm, upload them to the GitHub release <name>-<version>[-<release>]
+# and pin them in the manifest. Needs the signing key in the gpg keyring.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -8,18 +9,31 @@ pkg=$1
 manifest=packages/$pkg.json
 upstream=$(jq -er .repo "$manifest")
 utag=$(jq -er .tag "$manifest")
-evr=${utag#v}-$(jq -er .release "$manifest")
-tag=$pkg-$evr
+release=$(jq -r '.release // empty' "$manifest")
+tag=$pkg-${utag#v}${release:+-$release}
 
 shopt -s nullglob
 rpms=("out/$pkg"/*.rpm)
 (( ${#rpms[@]} )) || { echo "$pkg: no RPMs in out/$pkg" >&2; exit 1; }
 
+fpr=$(gpg --batch --with-colons --list-secret-keys | awk -F: '$1 == "fpr" { print $10; exit }')
+[[ -n $fpr ]] || { echo "no signing key in the gpg keyring" >&2; exit 1; }
+rpmsign --addsign --define "_openpgp_sign_id $fpr" "${rpms[@]}"
+# Fail before upload unless every RPM verifies against the published key alone.
+db=$(mktemp -d)
+rpmkeys --dbpath "$db" --import RPM-GPG-KEY-langya466
+rpmkeys --dbpath "$db" --checksig "${rpms[@]}"
+rm -rf "$db"
+
+if [[ -f packages/$pkg.spec ]]; then
+  notes="Built from https://github.com/$upstream/tree/$utag"
+else
+  notes="Signed copies of https://github.com/$upstream/releases/tag/$utag"
+fi
 if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
   gh release upload "$tag" "${rpms[@]}" --clobber --repo "$GITHUB_REPOSITORY"
 else
-  gh release create "$tag" "${rpms[@]}" --repo "$GITHUB_REPOSITORY" --title "$pkg $evr" \
-    --notes "Built from https://github.com/$upstream/tree/$utag"
+  gh release create "$tag" "${rpms[@]}" --repo "$GITHUB_REPOSITORY" --title "$pkg ${tag#"$pkg"-}" --notes "$notes"
 fi
 
 assets=$(for f in "${rpms[@]}"; do

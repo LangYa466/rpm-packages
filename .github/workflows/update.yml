@@ -28,7 +28,8 @@ jobs:
       actions: write
     outputs:
       deploy: ${{ steps.update.outputs.deploy }}
-      sources: ${{ steps.update.outputs.sources }}
+      pending: ${{ steps.update.outputs.pending }}
+      builds: ${{ steps.update.outputs.builds }}
     steps:
       - name: Install tools
         run: dnf -y -q install git-core jq rpmdevtools
@@ -53,14 +54,17 @@ jobs:
         run: |
           scripts/update.sh > updates
           cat updates
-          # Source packages without published RPMs need a build.
-          sources=$(for spec in packages/*.spec; do
-            pkg=$(basename "$spec" .spec)
-            if jq -e '.assets == []' "packages/$pkg.json" >/dev/null; then echo "$pkg"; fi
+          # Packages without published RPMs; those with a spec need a build first.
+          pending=$(for manifest in packages/*.json; do
+            if jq -e '.assets == []' "$manifest" >/dev/null; then basename "$manifest" .json; fi
           done | jq -Rnc '[inputs]')
-          echo "sources=$sources" >> "$GITHUB_OUTPUT"
+          builds=$(for pkg in $(jq -r '.[]' <<<"$pending"); do
+            if [[ -f packages/$pkg.spec ]]; then echo "$pkg"; fi
+          done | jq -Rnc '[inputs]')
+          echo "pending=$pending" >> "$GITHUB_OUTPUT"
+          echo "builds=$builds" >> "$GITHUB_OUTPUT"
           # Scheduled runs only rebuild when something changed.
-          if [[ -s updates || $sources != '[]' || $GITHUB_EVENT_NAME != schedule ]]; then
+          if [[ -s updates || $pending != '[]' || $GITHUB_EVENT_NAME != schedule ]]; then
             echo deploy=true >> "$GITHUB_OUTPUT"
           fi
 
@@ -74,10 +78,10 @@ jobs:
 
   rpm:
     needs: update
-    if: needs.update.outputs.sources != '[]'
+    if: needs.update.outputs.builds != '[]'
     strategy:
       matrix:
-        pkg: ${{ fromJSON(needs.update.outputs.sources) }}
+        pkg: ${{ fromJSON(needs.update.outputs.builds) }}
         runner: [ubuntu-24.04, ubuntu-24.04-arm]
     runs-on: ${{ matrix.runner }}
     # Oldest supported Fedora, so the RPMs also install on newer releases.
@@ -115,7 +119,7 @@ jobs:
     steps:
       - name: Install tools
         run: |
-          dnf -y -q install git-core jq gh createrepo_c gnupg2
+          dnf -y -q install git-core jq gh createrepo_c gnupg2 rpm-sign
           # Container runs as root on a runner-owned checkout.
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
 
@@ -130,24 +134,29 @@ jobs:
           pattern: rpm-*
           path: rpms
 
-      - name: Publish built RPMs
+      - name: Import signing key
+        env:
+          RPM_SIGNING_KEY: ${{ secrets.RPM_SIGNING_KEY }}
+        run: gpg --batch --import <<<"$RPM_SIGNING_KEY"
+
+      - name: Sign and publish RPMs
         env:
           GH_TOKEN: ${{ github.token }}
-          SOURCES: ${{ needs.update.outputs.sources }}
+          PENDING: ${{ needs.update.outputs.pending }}
         run: |
-          for pkg in $(jq -r '.[]' <<<"$SOURCES"); do
-            mkdir -p "out/$pkg"
-            # noarch RPMs come from every runner; any one copy will do.
-            cp --update=none rpms/rpm-"$pkg"-*/*.rpm "out/$pkg/"
+          for pkg in $(jq -r '.[]' <<<"$PENDING"); do
+            if [[ -f packages/$pkg.spec ]]; then
+              mkdir -p "out/$pkg"
+              # noarch RPMs come from every runner; any one copy will do.
+              cp --update=none rpms/rpm-"$pkg"-*/*.rpm "out/$pkg/"
+            else
+              scripts/fetch-rpm.sh "$pkg"
+            fi
             scripts/publish-rpm.sh "$pkg"
           done
 
       - name: Build signed repodata
-        env:
-          RPM_SIGNING_KEY: ${{ secrets.RPM_SIGNING_KEY }}
-        run: |
-          gpg --batch --import <<<"$RPM_SIGNING_KEY"
-          scripts/build.sh
+        run: scripts/build.sh
 
       - name: Commit updated manifests
         run: |

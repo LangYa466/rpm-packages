@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Pin each package manifest to its latest upstream release; prints updated package names.
-# Prebuilt packages track the upstream GitHub release assets; source packages
-# (those with packages/<name>.spec) track the newest vX.Y.Z tag and clear their
-# assets so the workflow rebuilds them.
+# Prebuilt packages record the upstream GitHub release assets in .upstream; source
+# packages (those with packages/<name>.spec) track the newest vX.Y.Z tag. Both clear
+# .assets so the workflow fetches or rebuilds, signs and republishes them.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -48,7 +48,7 @@ for manifest in packages/*.json; do
       echo "$pkg: $tag has no matching assets with sha256 digests" >&2
       exit 1
     fi
-    jq --arg tag "$tag" --argjson assets "$assets" '.tag = $tag | .assets = $assets' "$manifest" >"$manifest.tmp"
+    jq --arg tag "$tag" --argjson assets "$assets" '.tag = $tag | .upstream = $assets | .assets = []' "$manifest" >"$manifest.tmp"
   fi
 
   mv "$manifest.tmp" "$manifest"
