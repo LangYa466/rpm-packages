@@ -2,5 +2,66 @@
   "repo": "ghostty-org/ghostty",
   "tag": "v1.4.0",
   "release": 2,
-  "assets": []
+  "assets": [
+    {
+      "name": "ghostty-1.4.0-2.fc44.aarch64.rpm",
+      "url": "https://github.com/LangYa466/rpm-packages/releases/download/ghostty-1.4.0-2/ghostty-1.4.0-2.fc44.aarch64.rpm",
+      "sha256": "421a9a44717e675a58efdfc0500699fcbff924efb78b0764a1813f5e734161ef"
+    },
+    {
+      "name": "ghostty-1.4.0-2.fc44.x86_64.rpm",
+      "url": "https://github.com/LangYa466/rpm-packages/releases/download/ghostty-1.4.0-2/ghostty-1.4.0-2.fc44.x86_64.rpm",
+      "sha256": "c711e13a1ddc7f43ebe8709485f3c2d8b410726a1e65f949bf5368e20a9516e7"
+    },
+    {
+      "name": "ghostty-bash-completion-1.4.0-2.fc44.noarch.rpm",
+      "url": "https://github.com/LangYa466/rpm-packages/releases/download/ghostty-1.4.0-2/ghostty-bash-completion-1.4.0-2.fc44.noarch.rpm",
+      "sha256": "cacc1f399c7f910074dc1e99903a2d1e3a85fb2991dd5e739205e06155ae3324"
+    },
+    {
+      "name": "ghostty-bat-syntax-1.4.0-2.fc44.noarch.rpm",
+      "url": "https://github.com/LangYa466/rpm-packages/releases/download/ghostty-1.4.0-2/ghostty-bat-syntax-1.4.0-2.fc44.noarch.rpm",
+      "sha256": "cf594d48b77a22de8821339bddaff642f596f2c618695854a1836435397a0d9d"
+    },
+    {
+      "name": "ghostty-fish-completion-1.4.0-2.fc44.noarch.rpm",
+      "url": "https://github.com/LangYa466/rpm-packages/releases/download/ghostty-1.4.0-2/ghostty-fish-completion-1.4.0-2.fc44.noarch.rpm",
+      "sha256": "ef9b9fee3a5d9831c7a313b94d6afb277d0f843044a2bcf66d497ded5676ad1e"
+    },
+    {
+      "name": "ghostty-kio-1.4.0-2.fc44.noarch.rpm",
+      "url": "https://github.com/LangYa466/rpm-packages/releases/download/ghostty-1.4.0-2/ghostty-kio-1.4.0-2.fc44.noarch.rpm",
+      "sha256": "711f377e7d7ea1427d77ab54f76e35fe17e219ac27a8e9337aa9ca618e45ed8d"
+    },
+    {
+      "name": "ghostty-nautilus-1.4.0-2.fc44.noarch.rpm",
+      "url": "https://github.com/LangYa466/rpm-packages/releases/download/ghostty-1.4.0-2/ghostty-nautilus-1.4.0-2.fc44.noarch.rpm",
+      "sha256": "1ec5fe2acc6090b1921522773bf5db425c1060b64d12d6124865dd4018723ed8"
+    },
+    {
+      "name": "ghostty-neovim-1.4.0-2.fc44.noarch.rpm",
+      "url": "https://github.com/LangYa466/rpm-packages/releases/download/ghostty-1.4.0-2/ghostty-neovim-1.4.0-2.fc44.noarch.rpm",
+      "sha256": "ad66752994626c8040e8c4f8f216caf72b130d6394f443213143873008051fef"
+    },
+    {
+      "name": "ghostty-shell-integration-1.4.0-2.fc44.noarch.rpm",
+      "url": "https://github.com/LangYa466/rpm-packages/releases/download/ghostty-1.4.0-2/ghostty-shell-integration-1.4.0-2.fc44.noarch.rpm",
+      "sha256": "7f05aa07d09e0ad4ef5993b0037a61ca696e234368521e014a24795225910fa1"
+    },
+    {
+      "name": "ghostty-terminfo-1.4.0-2.fc44.noarch.rpm",
+      "url": "https://github.com/LangYa466/rpm-packages/releases/download/ghostty-1.4.0-2/ghostty-terminfo-1.4.0-2.fc44.noarch.rpm",
+      "sha256": "2d886a9356725fefae7c3dbcbe59f72369e8901061211de6d949bbd45075e11a"
+    },
+    {
+      "name": "ghostty-vim-1.4.0-2.fc44.noarch.rpm",
+      "url": "https://github.com/LangYa466/rpm-packages/releases/download/ghostty-1.4.0-2/ghostty-vim-1.4.0-2.fc44.noarch.rpm",
+      "sha256": "06bdb0017c958040046d85e003cf4a4bd36a325cf6df890e68a0adf6897a3238"
+    },
+    {
+      "name": "ghostty-zsh-completion-1.4.0-2.fc44.noarch.rpm",
+      "url": "https://github.com/LangYa466/rpm-packages/releases/download/ghostty-1.4.0-2/ghostty-zsh-completion-1.4.0-2.fc44.noarch.rpm",
+      "sha256": "8873ceece5c332d936bbfff5dce438b96197e9b7df8443330d00566050476731"
+    }
+  ]
 }
