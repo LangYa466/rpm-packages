@@ -22,8 +22,14 @@ rpmsign --addsign --define "_openpgp_sign_id $fpr" "${rpms[@]}"
 # Fail before upload unless every RPM verifies against the published key alone.
 db=$(mktemp -d)
 rpmkeys --dbpath "$db" --import RPM-GPG-KEY-langya466
-rpmkeys --dbpath "$db" --checksig "${rpms[@]}"
+# Older rpm exits 0 for unsigned packages, printing only "digests OK"; the grep decides.
+checks=$(rpmkeys --dbpath "$db" --checksig "${rpms[@]}" 2>&1) || true
 rm -rf "$db"
+echo "$checks"
+if grep -v ': digests signatures OK$' <<<"$checks"; then
+  echo "$pkg: RPMs above are not signed by RPM-GPG-KEY-langya466" >&2
+  exit 1
+fi
 
 if [[ -f packages/$pkg.spec ]]; then
   notes="Built from https://github.com/$upstream/tree/$utag"
