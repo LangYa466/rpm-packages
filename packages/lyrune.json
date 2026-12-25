@@ -1,29 +1,29 @@
 {
   "repo": "amtoaer/lyrune",
   "asset_regex": "-linux-(amd64|arm64)\\.rpm$",
-  "tag": "v1.11.0",
+  "tag": "v1.12.0",
   "assets": [
     {
-      "name": "lyrune-v1.11.0-linux-amd64.rpm",
-      "url": "https://github.com/LangYa466/rpm-packages/releases/download/lyrune-1.11.0/lyrune-v1.11.0-linux-amd64.rpm",
-      "sha256": "fb457c1d7ba194a48343657df37c49deb05898dc9bf09364a7d59dfc61d374ac"
+      "name": "lyrune-v1.12.0-linux-amd64.rpm",
+      "url": "https://github.com/LangYa466/rpm-packages/releases/download/lyrune-1.12.0/lyrune-v1.12.0-linux-amd64.rpm",
+      "sha256": "943c6834e6e28ab4cd9c8b0231ebc1e6c944e98049a238403013bde3766dfb8a"
     },
     {
-      "name": "lyrune-v1.11.0-linux-arm64.rpm",
-      "url": "https://github.com/LangYa466/rpm-packages/releases/download/lyrune-1.11.0/lyrune-v1.11.0-linux-arm64.rpm",
-      "sha256": "190fdeb4132d3cd61d9c973cc0ca374f210ab802ed854cb902ab452cd76f07c8"
+      "name": "lyrune-v1.12.0-linux-arm64.rpm",
+      "url": "https://github.com/LangYa466/rpm-packages/releases/download/lyrune-1.12.0/lyrune-v1.12.0-linux-arm64.rpm",
+      "sha256": "32952b640c4b0f7964a9a5051a5d8b2a17a3f87978e12f629600ce7c6501d25a"
     }
   ],
   "upstream": [
     {
-      "name": "lyrune-v1.11.0-linux-amd64.rpm",
-      "url": "https://github.com/amtoaer/lyrune/releases/download/v1.11.0/lyrune-v1.11.0-linux-amd64.rpm",
-      "sha256": "dcca5bf1f24bd0e5e9bb81b9ba07eab5d7ca1781f41574d3c2f4ed4cc60c051d"
+      "name": "lyrune-v1.12.0-linux-amd64.rpm",
+      "url": "https://github.com/amtoaer/lyrune/releases/download/v1.12.0/lyrune-v1.12.0-linux-amd64.rpm",
+      "sha256": "772efa97cd146f19146b9f4633fa43dba00f7c244f6fe49aae429d14a8a2c7cf"
     },
     {
-      "name": "lyrune-v1.11.0-linux-arm64.rpm",
-      "url": "https://github.com/amtoaer/lyrune/releases/download/v1.11.0/lyrune-v1.11.0-linux-arm64.rpm",
-      "sha256": "fae6c82489df8716fd65b52ab5a57c10e727aeb6e7b6060552daaf8d02a7c766"
+      "name": "lyrune-v1.12.0-linux-arm64.rpm",
+      "url": "https://github.com/amtoaer/lyrune/releases/download/v1.12.0/lyrune-v1.12.0-linux-arm64.rpm",
+      "sha256": "44adebd217878142922cc7039d2247ec779513818147c4a25413a13f40dc64c7"
     }
   ]
 }
